@@ -205,7 +205,13 @@ func (s *JSONBatchSender) SendMetricsPeriodically(
 			metricsToSend := s.prepareMetrics(metrics)
 			if len(metricsToSend) > 0 {
 				sentCounters := s.sendMetricsWithPool(metricsToSend, poolSize)
-				countersChan <- sentCounters
+
+				select {
+				case countersChan <- sentCounters:
+				case <-ctx.Done():
+					logger.Info("sending metrics stopped")
+					return
+				}
 			}
 		}
 	}
