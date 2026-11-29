@@ -114,7 +114,7 @@ func GzipRequestMiddleware(logger loggers.Logger) echo.MiddlewareFunc {
 			}
 			compReader, err := newCompressReader(request.Body)
 			if err != nil {
-				logger.Error().Msg(fmt.Sprintf("%s", err))
+				logger.Error(fmt.Sprintf("%s", err))
 				return echo.NewHTTPError(http.StatusBadRequest, "invalid gzip request body")
 			}
 			request.Body = compReader

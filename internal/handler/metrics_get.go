@@ -23,13 +23,13 @@ func PingDatabase(c *echo.Context, logger loggers.Logger, checker DBHealthChecke
 		case errors.Is(err, context.Canceled):
 			return err
 		case errors.Is(err, context.DeadlineExceeded):
-			logger.Error().Msg("database ping timeout")
+			logger.Error("database ping timeout")
 			return echo.NewHTTPError(
 				http.StatusInternalServerError,
 				"database ping timeout",
 			)
 		default:
-			logger.Error().Msg(err.Error())
+			logger.Error(err.Error())
 			return echo.NewHTTPError(
 				http.StatusInternalServerError,
 				"database unavailable",
