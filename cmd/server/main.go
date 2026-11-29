@@ -8,6 +8,7 @@ import (
 
 	"github.com/A-Rogachev/go-metrics-collector/internal/config"
 	handlers "github.com/A-Rogachev/go-metrics-collector/internal/handler"
+	"github.com/A-Rogachev/go-metrics-collector/internal/logger"
 	"github.com/A-Rogachev/go-metrics-collector/internal/middleware"
 	repositories "github.com/A-Rogachev/go-metrics-collector/internal/repository"
 	services "github.com/A-Rogachev/go-metrics-collector/internal/service"
@@ -21,7 +22,7 @@ import (
 
 func main() {
 	cfg, cfgDB := config.GetServerConfigs()
-	log := middleware.ZerologAdapter{Logger: getLogger(cfg.LogLevel)}
+	log := logger.ZerologAdapter{Logger: logger.GetLogger(cfg.LogLevel)}
 
 	memoryStorage := storage.NewMemStorage()
 

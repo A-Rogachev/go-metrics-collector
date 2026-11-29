@@ -23,6 +23,7 @@ import (
 	services "github.com/A-Rogachev/go-metrics-collector/internal/service"
 	"github.com/A-Rogachev/go-metrics-collector/internal/signing"
 
+	"github.com/A-Rogachev/go-metrics-collector/internal/logger"
 	int_storage "github.com/A-Rogachev/go-metrics-collector/internal/storage"
 	"github.com/labstack/echo/v5"
 	"github.com/stretchr/testify/assert"
@@ -119,7 +120,7 @@ func TestUpdateMetrics(t *testing.T) {
 	}
 	storage := int_storage.NewMemStorage()
 	fileStorage := int_storage.NewFileStorage("")
-	appLogger := middleware.ZerologAdapter{Logger: getLogger("debug")}
+	appLogger := logger.ZerologAdapter{Logger: logger.GetLogger("debug")}
 	saver := services.NewMetricSaver(storage, fileStorage, time.Duration(2), appLogger)
 	e := echo.New()
 	e.POST("/update/:metricType/:key/:value", func(c *echo.Context) error {
@@ -362,7 +363,7 @@ func TestUpdateMetricJSON(t *testing.T) {
 
 	storage := int_storage.NewMemStorage()
 	fileStorage := int_storage.NewFileStorage("")
-	appLogger := middleware.ZerologAdapter{Logger: getLogger("debug")}
+	appLogger := logger.ZerologAdapter{Logger: logger.GetLogger("debug")}
 	saver := services.NewMetricSaver(storage, fileStorage, time.Duration(2), appLogger)
 	e := echo.New()
 	e.Validator = &handlers.MetricValidator{Validator: validator.New()}
@@ -558,7 +559,7 @@ func TestPingDatabase(t *testing.T) {
 		},
 	}
 
-	appLogger := middleware.ZerologAdapter{Logger: getLogger("debug")}
+	appLogger := logger.ZerologAdapter{Logger: logger.GetLogger("debug")}
 	e := echo.New()
 
 	for _, test := range tests {
@@ -624,7 +625,7 @@ func TestBatchMetricUpdate(t *testing.T) {
 
 	storage := int_storage.NewMemStorage()
 	saver := &mockMetricSaver{}
-	appLogger := middleware.ZerologAdapter{Logger: getLogger("debug")}
+	appLogger := logger.ZerologAdapter{Logger: logger.GetLogger("debug")}
 
 	e := echo.New()
 	e.Validator = &handlers.MetricValidator{
@@ -703,7 +704,7 @@ func TestServerSha256Response(t *testing.T) {
 
 	storage := int_storage.NewMemStorage()
 	fileStorage := int_storage.NewFileStorage("")
-	appLogger := middleware.ZerologAdapter{Logger: getLogger("debug")}
+	appLogger := logger.ZerologAdapter{Logger: logger.GetLogger("debug")}
 	saver := services.NewMetricSaver(storage, fileStorage, time.Duration(2), appLogger)
 	e, secretKey := echo.New(), signatureSecretKey
 

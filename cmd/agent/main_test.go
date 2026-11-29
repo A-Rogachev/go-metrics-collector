@@ -14,6 +14,7 @@ import (
 	"time"
 
 	agent "github.com/A-Rogachev/go-metrics-collector/internal/agent"
+	"github.com/A-Rogachev/go-metrics-collector/internal/logger"
 	models "github.com/A-Rogachev/go-metrics-collector/internal/model"
 	"github.com/A-Rogachev/go-metrics-collector/internal/signing"
 	"github.com/stretchr/testify/assert"
@@ -30,8 +31,8 @@ func TestMetricStorageCollect(t *testing.T) {
 	storage := agent.NewAgentStorage()
 	pollInterval, polling := 1, false
 
-	logger := getLogger("info")
-	storage.Collect(context.TODO(), polling, time.Duration(pollInterval), logger)
+	log := logger.ZerologAdapter{Logger: logger.GetLogger("info")}
+	storage.Collect(context.TODO(), polling, time.Duration(pollInterval), log)
 	gaugesCount, _ := storage.GetMetricsCount()
 	counterValue, ok := storage.GetCounter("PollCount")
 
@@ -71,9 +72,9 @@ func TestSendRequests(t *testing.T) {
 		Counters: map[string]int64{"PollCount": 2},
 	}
 
-	logger := getLogger("info")
+	log := logger.ZerologAdapter{Logger: logger.GetLogger("info")}
 	signer := signing.NewHMACSigner(nil, sha256.New, base64.StdEncoding)
-	sender := agent.NewQueryParamsSender(client, logger, server.URL+"/update", signer)
+	sender := agent.NewQueryParamsSender(client, log, server.URL+"/update", signer)
 	_ = sender.SendMetrics(snapshot, 1)
 
 	assert.ElementsMatch(t, []string{
@@ -114,10 +115,10 @@ func TestSendMetric(t *testing.T) {
 			defer server.Close()
 
 			client := server.Client()
-			logger := getLogger("info")
+			log := logger.ZerologAdapter{Logger: logger.GetLogger("info")}
 			signer := signing.NewHMACSigner(nil, sha256.New, base64.StdEncoding)
 
-			sender := agent.NewQueryParamsSender(client, logger, server.URL+"/update/gauge/1/2", signer)
+			sender := agent.NewQueryParamsSender(client, log, server.URL+"/update/gauge/1/2", signer)
 			err := sender.SendMetric(sender.URL + "/update/gauge/1/2")
 
 			assert.Equal(t, test.wantErr, err != nil, "error while sending metric")
@@ -164,9 +165,9 @@ func TestSendJSONMetric(t *testing.T) {
 			defer server.Close()
 
 			client := server.Client()
-			logger := getLogger("info")
+			log := logger.ZerologAdapter{Logger: logger.GetLogger("info")}
 			signer := signing.NewHMACSigner(nil, sha256.New, base64.StdEncoding)
-			sender := agent.NewJSONSender(client, logger, server.URL, signer)
+			sender := agent.NewJSONSender(client, log, server.URL, signer)
 			err := sender.SendJSONMetric(test.requestBody)
 
 			assert.Equal(t, test.wantErr, err != nil, "error while sending metric")
@@ -213,9 +214,9 @@ func TestSendJSONRequests(t *testing.T) {
 		`{"id":"Alloc","type":"gauge","value":1.23}`,
 		`{"id":"PollCount","type":"counter","delta":2}`,
 	}
-	logger := getLogger("info")
+	log := logger.ZerologAdapter{Logger: logger.GetLogger("info")}
 	signer := signing.NewHMACSigner(nil, sha256.New, base64.StdEncoding)
-	sender := agent.NewJSONSender(client, logger, server.URL, signer)
+	sender := agent.NewJSONSender(client, log, server.URL, signer)
 	_ = sender.SendMetrics(snapshot, 1)
 
 	assert.JSONEq(t, expected[0], received[0])
@@ -278,8 +279,8 @@ func TestSendSha256Sum(t *testing.T) {
 				Gauges:   map[string]float64{"Alloc": 1.23},
 				Counters: map[string]int64{"PollCount": 2},
 			}
-			logger := getLogger("info")
-			sender := agent.NewJSONBatchSender(client, logger, server.URL, agentSigner)
+			log := logger.ZerologAdapter{Logger: logger.GetLogger("info")}
+			sender := agent.NewJSONBatchSender(client, log, server.URL, agentSigner)
 			_ = sender.SendMetrics(snapshot, 1)
 
 		})

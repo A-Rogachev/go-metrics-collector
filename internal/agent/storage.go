@@ -3,13 +3,14 @@ package agent
 import (
 	"context"
 	"fmt"
-	"log/slog"
+
 	"maps"
 	"math/rand/v2"
 	"runtime"
 	"sync"
 	"time"
 
+	"github.com/A-Rogachev/go-metrics-collector/internal/logger"
 	models "github.com/A-Rogachev/go-metrics-collector/internal/model"
 	"github.com/shirou/gopsutil/v4/cpu"
 	"github.com/shirou/gopsutil/v4/mem"
@@ -73,12 +74,12 @@ func (s *AgentStorage) Snapshot() models.MetricSnapshot {
 func (s *AgentStorage) SubtractCounters(
 	ctx context.Context,
 	ch <-chan map[string]int64,
-	logger *slog.Logger,
+	logger logger.Logger,
 ) {
 	for {
 		select {
 		case <-ctx.Done():
-			logger.Info("subtraction counters stopped")
+			logger.Info().Msg("subtraction counters stopped")
 			return
 		case sentCounters := <-ch:
 			s.mutex.Lock()
@@ -97,7 +98,7 @@ func (s *AgentStorage) Collect(
 	ctx context.Context,
 	polling bool,
 	interval time.Duration,
-	logger *slog.Logger,
+	logger logger.Logger,
 ) {
 	var wg sync.WaitGroup
 
@@ -143,7 +144,7 @@ func (s *AgentStorage) Collect(
 			}
 			select {
 			case <-ctx.Done():
-				logger.Info("collecting from runtime stopped")
+				logger.Info().Msg("collecting from runtime stopped")
 				return
 			case <-time.After(interval):
 			}
@@ -169,7 +170,7 @@ func (s *AgentStorage) Collect(
 			}
 			select {
 			case <-ctx.Done():
-				logger.Info("collecting from gopsutil stopped")
+				logger.Info().Msg("collecting from gopsutil stopped")
 				return
 			case <-time.After(interval):
 			}
@@ -185,7 +186,7 @@ func (s *AgentStorage) PeriodicalSnapshot(
 	ctx context.Context,
 	ch chan models.MetricSnapshot,
 	period time.Duration,
-	logger *slog.Logger,
+	logger logger.Logger,
 ) {
 	for {
 		s.mutex.Lock()
@@ -196,7 +197,7 @@ func (s *AgentStorage) PeriodicalSnapshot(
 
 		select {
 		case <-ctx.Done():
-			logger.Info("periodical snapshot stopped")
+			logger.Info().Msg("periodical snapshot stopped")
 			return
 		case <-time.After(period):
 		}

@@ -6,22 +6,22 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log/slog"
 	"net/http"
 
+	"github.com/A-Rogachev/go-metrics-collector/internal/logger"
 	models "github.com/A-Rogachev/go-metrics-collector/internal/model"
 )
 
 type JSONSender struct {
 	client *http.Client
-	logger *slog.Logger
+	logger logger.Logger
 	URL    string
 	signer Signer
 }
 
 func NewJSONSender(
 	client *http.Client,
-	logger *slog.Logger,
+	logger logger.Logger,
 	baseURL string,
 	signer Signer,
 ) *JSONSender {
@@ -42,7 +42,7 @@ func (s *JSONSender) SendMetrics(snapshot models.MetricSnapshot, poolSize int) m
 			Value: &value,
 		}
 		if err := s.SendJSONMetric(reqBody); err != nil {
-			s.logger.Debug(err.Error())
+			s.logger.Debug().Msg(err.Error())
 		}
 	}
 	for key, value := range snapshot.Counters {
@@ -52,12 +52,12 @@ func (s *JSONSender) SendMetrics(snapshot models.MetricSnapshot, poolSize int) m
 			Delta: &value,
 		}
 		if err := s.SendJSONMetric(reqBody); err != nil {
-			s.logger.Debug(err.Error())
+			s.logger.Debug().Msg(err.Error())
 			continue
 		}
 		sentCounters[key] = value
 	}
-	s.logger.Info("Metrics sent to the server via JSON")
+	s.logger.Info().Msg("Metrics sent to the server via JSON")
 	return sentCounters
 }
 

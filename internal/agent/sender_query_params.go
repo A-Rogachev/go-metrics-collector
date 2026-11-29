@@ -3,22 +3,23 @@ package agent
 import (
 	"fmt"
 	"io"
-	"log/slog"
+
 	"net/http"
 
+	"github.com/A-Rogachev/go-metrics-collector/internal/logger"
 	models "github.com/A-Rogachev/go-metrics-collector/internal/model"
 )
 
 type QueryParamsSender struct {
 	client *http.Client
-	logger *slog.Logger
+	logger logger.Logger
 	URL    string
 	signer Signer
 }
 
 func NewQueryParamsSender(
 	client *http.Client,
-	logger *slog.Logger,
+	logger logger.Logger,
 	baseURL string,
 	signer Signer,
 ) *QueryParamsSender {
@@ -35,18 +36,18 @@ func (s *QueryParamsSender) SendMetrics(snapshot models.MetricSnapshot, poolSize
 	for key, value := range snapshot.Gauges {
 		url := fmt.Sprintf("%s/gauge/%s/%f", s.URL, key, value)
 		if err := s.SendMetric(url); err != nil {
-			s.logger.Debug(err.Error())
+			s.logger.Debug().Msg(err.Error())
 		}
 	}
 	for key, value := range snapshot.Counters {
 		url := fmt.Sprintf("%s/counter/%s/%d", s.URL, key, value)
 		if err := s.SendMetric(url); err != nil {
-			s.logger.Debug(err.Error())
+			s.logger.Debug().Msg(err.Error())
 			continue
 		}
 		sentCounters[key] = value
 	}
-	s.logger.Info("Metrics sent to the server via query params")
+	s.logger.Info().Msg("Metrics sent to the server via query params")
 	return sentCounters
 }
 
