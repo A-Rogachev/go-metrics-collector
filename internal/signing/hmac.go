@@ -43,11 +43,17 @@ func (s *HMACSigner) Sign(data []byte) (string, error) {
 }
 
 func (s *HMACSigner) Verify(data []byte, signature string) bool {
+	if s.key == nil {
+		return false
+	}
 	received, err := s.codec.DecodeString(signature)
 	if err != nil {
 		return false
 	}
 	h := hmac.New(s.algorithm, []byte(*s.key))
-	h.Write(data)
+	_, err = h.Write(data)
+	if err != nil {
+		return false
+	}
 	return hmac.Equal(h.Sum(nil), received)
 }
