@@ -75,7 +75,13 @@ func MetricSigningMiddleware(
 				return err
 			}
 
-			signature, _ := signer.Sign(buffered.body.Bytes())
+			signature, err := signer.Sign(buffered.body.Bytes())
+			if err != nil {
+				return echo.NewHTTPError(
+					http.StatusInternalServerError,
+					"invalid response signature",
+				)
+			}
 			buffered.Header().Set(signatureHeader, signature)
 			c.SetResponse(originalResponse)
 			originalResponse.WriteHeader(buffered.status)
