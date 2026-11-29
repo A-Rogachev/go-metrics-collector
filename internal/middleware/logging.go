@@ -27,9 +27,9 @@ func GetLoggingMiddleware(logger loggers.Logger) echo.MiddlewareFunc {
 				v.ResponseSize,
 			)
 			if v.Status >= http.StatusBadRequest {
-				logger.Error().Msg(message)
+				logger.Error(message)
 			} else {
-				logger.Info().Msg(message)
+				logger.Info(message)
 			}
 			return nil
 		},

@@ -42,7 +42,7 @@ func (s *JSONSender) SendMetrics(snapshot models.MetricSnapshot, poolSize int) m
 			Value: &value,
 		}
 		if err := s.SendJSONMetric(reqBody); err != nil {
-			s.logger.Debug().Msg(err.Error())
+			s.logger.Debug(err.Error())
 		}
 	}
 	for key, value := range snapshot.Counters {
@@ -52,12 +52,12 @@ func (s *JSONSender) SendMetrics(snapshot models.MetricSnapshot, poolSize int) m
 			Delta: &value,
 		}
 		if err := s.SendJSONMetric(reqBody); err != nil {
-			s.logger.Debug().Msg(err.Error())
+			s.logger.Debug(err.Error())
 			continue
 		}
 		sentCounters[key] = value
 	}
-	s.logger.Info().Msg("Metrics sent to the server via JSON")
+	s.logger.Info("Metrics sent to the server via JSON")
 	return sentCounters
 }
 

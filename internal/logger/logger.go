@@ -9,14 +9,10 @@ import (
 	"github.com/rs/zerolog"
 )
 
-type Event interface {
-	Msg(string)
-}
-
 type Logger interface {
-	Error() Event
-	Info() Event
-	Debug() Event
+	Error(string)
+	Info(string)
+	Debug(string)
 }
 
 const (

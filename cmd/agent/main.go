@@ -79,5 +79,5 @@ func main() {
 	})
 	wg.Go(func() { tempStorage.SubtractCounters(ctx, countersChan, appLogger) })
 	wg.Wait()
-	appLogger.Info().Msg("Agent stopped gracefully")
+	appLogger.Info("Agent stopped gracefully")
 }

@@ -83,7 +83,7 @@ func (service *MetricSaver) PeriodicalSave() {
 		time.Sleep(service.storeInterval)
 		err := service.saveNow()
 		if err != nil {
-			service.logger.Error().Msg(fmt.Sprintf("Periodical save failed: %s", err))
+			service.logger.Error(fmt.Sprintf("Periodical save failed: %s", err))
 		}
 	}
 

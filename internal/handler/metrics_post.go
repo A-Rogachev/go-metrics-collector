@@ -75,7 +75,7 @@ func UpdateMetric(
 		return echo.NewHTTPError(http.StatusBadRequest, InvalidMetricValueMsg)
 	}
 	if err := saver.SaveOnUpdate(c.Request().Context(), metric); err != nil {
-		logger.Error().Msg(err.Error())
+		logger.Error(err.Error())
 	}
 	return c.NoContent(http.StatusOK)
 }
@@ -103,11 +103,11 @@ func UpdateMetricJSON(
 	}
 	handler, _ := metricJSONHandlers[newMetric.MType]
 	if err := handler(newMetric, s); err != nil {
-		logger.Error().Msg(err.Error())
+		logger.Error(err.Error())
 		return echo.NewHTTPError(http.StatusBadRequest, InvalidMetricValueMsg)
 	}
 	if err := saver.SaveOnUpdate(c.Request().Context(), newMetric); err != nil {
-		logger.Error().Msg(err.Error())
+		logger.Error(err.Error())
 	}
 	return c.NoContent(http.StatusOK)
 }
@@ -144,12 +144,12 @@ func BatchMetricUpdate(
 	for _, m := range newMetrics {
 		handler, _ := metricJSONHandlers[m.MType]
 		if err := handler(m, s); err != nil {
-			logger.Error().Msg(err.Error())
+			logger.Error(err.Error())
 			return echo.NewHTTPError(http.StatusBadRequest, InvalidMetricValueMsg)
 		}
 	}
 	if err := saver.SaveBatchOnUpdate(c.Request().Context(), newMetrics); err != nil {
-		logger.Error().Msg(err.Error())
+		logger.Error(err.Error())
 		return echo.NewHTTPError(http.StatusBadRequest, UnknownError)
 	}
 	return c.NoContent(http.StatusOK)

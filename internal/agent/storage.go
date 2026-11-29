@@ -79,7 +79,7 @@ func (s *AgentStorage) SubtractCounters(
 	for {
 		select {
 		case <-ctx.Done():
-			logger.Info().Msg("subtraction counters stopped")
+			logger.Info("subtraction counters stopped")
 			return
 		case sentCounters := <-ch:
 			s.mutex.Lock()
@@ -144,7 +144,7 @@ func (s *AgentStorage) Collect(
 			}
 			select {
 			case <-ctx.Done():
-				logger.Info().Msg("collecting from runtime stopped")
+				logger.Info("collecting from runtime stopped")
 				return
 			case <-time.After(interval):
 			}
@@ -170,7 +170,7 @@ func (s *AgentStorage) Collect(
 			}
 			select {
 			case <-ctx.Done():
-				logger.Info().Msg("collecting from gopsutil stopped")
+				logger.Info("collecting from gopsutil stopped")
 				return
 			case <-time.After(interval):
 			}
@@ -197,7 +197,7 @@ func (s *AgentStorage) PeriodicalSnapshot(
 
 		select {
 		case <-ctx.Done():
-			logger.Info().Msg("periodical snapshot stopped")
+			logger.Info("periodical snapshot stopped")
 			return
 		case <-time.After(period):
 		}

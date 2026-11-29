@@ -63,7 +63,7 @@ func (s *JSONBatchSender) SendMetrics(
 	sentCounters := make(map[string]int64, 0)
 	metricsToSend := s.prepareMetrics(snapshot)
 	if len(metricsToSend) == 0 {
-		s.logger.Info().Msg("No metrics to send")
+		s.logger.Info("No metrics to send")
 		return sentCounters
 	}
 	sentCounters = s.sendMetricsWithPool(metricsToSend, poolSize)
@@ -133,24 +133,24 @@ func (s *JSONBatchSender) sendOneBatch(metrics []models.Metric, workerID int) ma
 	sentCounters := make(map[string]int64)
 	jsonBody, err := json.Marshal(metrics)
 	if err != nil {
-		s.logger.Debug().Msg(err.Error())
+		s.logger.Debug(err.Error())
 		return sentCounters
 	}
 
 	var compressedBody bytes.Buffer
 	gzipWriter := gzip.NewWriter(&compressedBody)
 	if _, err := gzipWriter.Write(jsonBody); err != nil {
-		s.logger.Debug().Msg(err.Error())
+		s.logger.Debug(err.Error())
 		return sentCounters
 	}
 	if err := gzipWriter.Close(); err != nil {
-		s.logger.Debug().Msg(err.Error())
+		s.logger.Debug(err.Error())
 		return sentCounters
 	}
 
 	request, err := http.NewRequest(http.MethodPost, s.URL, &compressedBody)
 	if err != nil {
-		s.logger.Debug().Msg(err.Error())
+		s.logger.Debug(err.Error())
 		return sentCounters
 	}
 	request.Header.Set("Content-Type", "application/json")
@@ -163,22 +163,22 @@ func (s *JSONBatchSender) sendOneBatch(metrics []models.Metric, workerID int) ma
 
 	response, err := s.client.Do(request)
 	if err != nil {
-		s.logger.Debug().Msg(err.Error())
+		s.logger.Debug(err.Error())
 		return sentCounters
 	}
 	defer response.Body.Close()
 
 	if response.StatusCode != http.StatusOK {
 		err = fmt.Errorf("unexpected status: %d", response.StatusCode)
-		s.logger.Debug().Msg(err.Error())
+		s.logger.Debug(err.Error())
 		return sentCounters
 	}
 	_, err = io.Copy(io.Discard, response.Body)
 	if err != nil {
-		s.logger.Debug().Msg(err.Error())
+		s.logger.Debug(err.Error())
 		return sentCounters
 	}
-	s.logger.Info().Msg(fmt.Sprintf("Metrics sent to the server (worker %d)", workerID+1))
+	s.logger.Info(fmt.Sprintf("Metrics sent to the server (worker %d)", workerID+1))
 
 	// в случае успешного запроса возвращается мапа с переданными счетчиками
 	for _, m := range metrics {
@@ -199,7 +199,7 @@ func (s *JSONBatchSender) SendMetricsPeriodically(
 	for {
 		select {
 		case <-ctx.Done():
-			logger.Info().Msg("sending metrics stopped")
+			logger.Info("sending metrics stopped")
 			return
 		case metrics := <-shapshotChan:
 			metricsToSend := s.prepareMetrics(metrics)
