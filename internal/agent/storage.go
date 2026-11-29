@@ -188,18 +188,22 @@ func (s *AgentStorage) PeriodicalSnapshot(
 	period time.Duration,
 	logger logger.Logger,
 ) {
+	defer logger.Info("periodical snapshot stopped")
 	for {
 		s.mutex.Lock()
 		gauges, counters := maps.Clone(s.gauges), maps.Clone(s.counters)
 		s.mutex.Unlock()
 
-		ch <- models.MetricSnapshot{Gauges: gauges, Counters: counters}
+		select {
+		case ch <- models.MetricSnapshot{Gauges: gauges, Counters: counters}:
+		case <-ctx.Done():
+			return
+		}
 
 		select {
-		case <-ctx.Done():
-			logger.Info("periodical snapshot stopped")
-			return
 		case <-time.After(period):
+		case <-ctx.Done():
+			return
 		}
 	}
 

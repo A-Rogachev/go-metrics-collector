@@ -196,10 +196,10 @@ func (s *JSONBatchSender) SendMetricsPeriodically(
 	poolSize int,
 	logger logger.Logger,
 ) {
+	defer logger.Info("sending metrics stopped")
 	for {
 		select {
 		case <-ctx.Done():
-			logger.Info("sending metrics stopped")
 			return
 		case metrics := <-shapshotChan:
 			metricsToSend := s.prepareMetrics(metrics)
@@ -209,7 +209,6 @@ func (s *JSONBatchSender) SendMetricsPeriodically(
 				select {
 				case countersChan <- sentCounters:
 				case <-ctx.Done():
-					logger.Info("sending metrics stopped")
 					return
 				}
 			}
